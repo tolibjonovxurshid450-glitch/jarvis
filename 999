@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hisob-faktura Kalkulyatori</title>
+<style>
+:root{--bg:#0b0b0d;--bg2:#151518;--card:#18181c;--border:#2a2a30;--text:#eaeaea;--accent:#2ecc71;}
+[data-theme="light"]{--bg:#f4f4f6;--bg2:#ffffff;--card:#ffffff;--border:#e2e2e6;--text:#1a1a1e;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif;}
+body{background:var(--bg);color:var(--text);padding:30px 16px;min-height:100vh;}
+.wrap{max-width:600px;margin:0 auto;}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+h1{font-size:22px;color:var(--accent);}
+.toggle{background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:20px;cursor:pointer;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;}
+.grid{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-bottom:16px;}
+input{padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:14px;width:100%;}
+button{padding:10px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer;}
+table{width:100%;border-collapse:collapse;margin-top:10px;}
+th,td{padding:10px;text-align:left;border-bottom:1px solid var(--border);font-size:14px;}
+.total{text-align:right;margin-top:20px;font-size:18px;font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><h1>Hisob-faktura</h1><button class="toggle" onclick="toggleTheme()">Tun/Kun</button></div>
+<div class="card">
+<div class="grid">
+<input id="item" placeholder="Xizmat/Mahsulot">
+<input id="qty" type="number" placeholder="Soni">
+<input id="price" type="number" placeholder="Narxi">
+<button onclick="addItem()">+</button>
+</div>
+<table>
+<thead><tr><th>Nom</th><th>Soni</th><th>Narxi</th><th>Jami</th></tr></thead>
+<tbody id="tbody"></tbody>
+</table>
+<div class="total">Yakuniy summa: <span id="grand" style="color:var(--accent)">0</span> so'm</div>
+</div>
+</div>
+<script>
+function toggleTheme(){const html=document.documentElement;const next=html.getAttribute('data-theme')==='dark'?'light':'dark';html.setAttribute('data-theme',next);}
+let items=[];
+function addItem(){
+  const name=document.getElementById('item').value;
+  const qty=parseInt(document.getElementById('qty').value);
+  const price=parseFloat(document.getElementById('price').value);
+  if(!name||!qty||!price)return;
+  items.push({name,qty,price,total:qty*price});
+  render();
+}
+function render(){
+  const tbody=document.getElementById('tbody');
+  tbody.innerHTML=items.map(i=>`<tr><td>${i.name}</td><td>${i.qty}</td><td>${i.price.toLocaleString()}</td><td>${i.total.toLocaleString()}</td></tr>`).join('');
+  const grand=items.reduce((sum,i)=>sum+i.total,0);
+  document.getElementById('grand').textContent=grand.toLocaleString();
+}
+</script>
+</body>
+</html>
