@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jarvis AI - Premium Ovozli Tizim</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #030712;
+            /* Orqa fonda futuristik 3D robot va kiberpank uslubidagi vizual effekt */
+            background-image: linear-gradient(rgba(3, 7, 18, 0.4), rgba(3, 7, 18, 0.85)), url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #ffffff;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .jarvis-wrapper {
+            background: rgba(6, 11, 25, 0.7);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 2px solid rgba(0, 240, 255, 0.25);
+            padding: 45px 35px;
+            border-radius: 32px;
+            box-shadow: 0 0 60px rgba(0, 240, 255, 0.15), inset 0 0 20px rgba(0, 240, 255, 0.05);
+            width: 100%;
+            max-width: 460px;
+            text-align: center;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .jarvis-wrapper.listening {
+            border-color: rgba(255, 0, 85, 0.6);
+            box-shadow: 0 0 60px rgba(255, 0, 85, 0.3);
+        }
+
+        .jarvis-wrapper.speaking {
+            border-color: rgba(0, 255, 102, 0.6);
+            box-shadow: 0 0 60px rgba(0, 255, 102, 0.3);
+        }
+
+        h1 {
+            font-size: 30px;
+            font-weight: 900;
+            letter-spacing: 6px;
+            color: #00f0ff;
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .status-sub {
+            color: #64748b;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 35px;
+        }
+
+        /* Murakkab Reaktor yadrosi */
+        .core-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 35px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .core-outer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px dashed rgba(0, 240, 255, 0.4);
+            border-radius: 50%;
+            animation: spinClockwise 15s linear infinite;
+        }
+
+        .core-mid {
+            position: absolute;
+            width: 80%;
+            height: 80%;
+            border: 2px solid transparent;
+            border-left-color: #00f0ff;
+            border-right-color: #00f0ff;
+            border-radius: 50%;
+            animation: spinCounterClockwise 6s linear infinite;
+        }
+
+        .core-inner {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            background: radial-gradient(circle, #00f0ff 0%, #0055aa 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 45px rgba(0, 240, 255, 0.8);
+            transition: all 0.3s ease;
+        }
+
+        .listening .core-inner {
+            background: radial-gradient(circle, #ff0055 0%, #aa0033 100%);
+            box-shadow: 0 0 45px #ff0055;
+            animation: pulseFast 0.6s infinite alternate;
+        }
+        .listening .core-outer { border-color: rgba(255, 0, 85, 0.5); }
+        .listening .core-mid { border-left-color: #ff0055; border-right-color: #ff0055; }
+
+        .speaking .core-inner {
+            background: radial-gradient(circle, #00ff66 0%, #009933 100%);
+            box-shadow: 0 0 45px #00ff66;
+            animation: pulseFast 0.4s infinite alternate;
+        }
+        .speaking .core-outer { border-color: rgba(0, 255, 102, 0.5); }
+        .speaking .core-mid { border-left-color: #00ff66; border-right-color: #00ff66; }
+
+        #status-text {
+            font-size: 16px;
+            color: #e2e8f0;
+            margin-bottom: 25px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            min-height: 24px;
+        }
+
+        .display-screen {
+            width: 100%;
+            height: 105px;
+            background: rgba(3, 7, 18, 0.85);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            border-radius: 16px;
+            color: #f1f5f9;
+            padding: 15px;
+            resize: none;
+            font-size: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            outline: none;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.6);
+        }
+
+        .btn-jarvis {
+            background: transparent;
+            border: 2px solid #00f0ff;
+            color: #00f0ff;
+            padding: 15px 45px;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.1);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .btn-jarvis:hover {
+            background: #00f0ff;
+            color: #030712;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.6);
+        }
+
+        .listening .btn-jarvis { border-color: #ff0055; color: #ff0055; }
+        .speaking .btn-jarvis { border-color: #00ff66; color: #00ff66; }
+
+        @keyframes spinClockwise { 100% { transform: rotate(360deg); } }
+        @keyframes spinCounterClockwise { 100% { transform: rotate(-360deg); } }
+        @keyframes pulseFast { 0% { transform: scale(0.96); } 100% { transform: scale(1.08); } }
+
+        .hint-box {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #64748b;
+            line-height: 1.6;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 15px;
+        }
+        .hint-box b { color: #00f0ff; }
+    </style>
+</head>
+<body>
+
+    <div class="jarvis-wrapper" id="jarvisWrapper">
+        <h1>JARVIS v2.0</h1>
+        <div class="status-sub">Kengaytirilgan Ovozli Sistema</div>
+
+        <div class="core-container">
+            <div class="core-outer"></div>
+            <div class="core-mid"></div>
+            <div class="core-inner"></div>
+        </div>
+
+        <p id="status-text">Tizim tayyor. Buyrug'ingizni kutyapman.</p>
+        
+        <textarea id="text-output" class="display-screen" readonly placeholder="Siz aytgan gap bu yerda aks etadi..."></textarea>
+        
+        <button id="action-btn" class="btn-jarvis">Jarvisni yoqish</button>
+
+        <div class="hint-box">
+            <b>Musiqa qo'yish:</b> "muzika qo'y", "musiqa", "ashula" so'zlarini ishlating.<br>
+            <b>Google qidiruv:</b> Boshqa har qanday savol yoki buyruq avtomatik qidiriladi.
+        </div>
+    </div>
+
+    <script>
+        const actionBtn = document.getElementById('action-btn');
+        const textOutput = document.getElementById('text-output');
+        const statusText = document.getElementById('status-text');
+        const jarvisWrapper = document.getElementById('jarvisWrapper');
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const synth = window.speechSynthesis;
+
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'uz-UZ';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            let systemState = 'idle';
+
+            function speak(text, callback) {
+                if (synth.speaking) synth.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'uz-UZ';
+                
+                utterance.onstart = () => {
+                    systemState = 'speaking';
+                    jarvisWrapper.className = 'jarvis-wrapper speaking';
+                    statusText.innerText = "Jarvis javob bermoqda...";
+                };
+
+                utterance.onend = () => {
+                    resetToIdle();
+                    if (callback) callback();
+                };
+
+                synth.speak(utterance);
+            }
+
+            function resetToIdle() {
+                systemState = 'idle';
+                jarvisWrapper.className = 'jarvis-wrapper';
+                statusText.innerText = "Tizim tayyor. Buyrug'ingizni kutyapman.";
+                actionBtn.innerText = "Jarvisni yoqish";
+            }
+
+            actionBtn.addEventListener('click', () => {
+                if (systemState === 'idle') {
+                    recognition.start();
+                } else if (systemState === 'listening') {
+                    recognition.stop();
+                } else if (systemState === 'speaking') {
+                    synth.cancel();
+                    resetToIdle();
+                }
+            });
+
+            recognition.onstart = () => {
+                systemState = 'listening';
+                jarvisWrapper.className = 'jarvis-wrapper listening';
+                statusText.innerText = "Sizni eshityapman... Gapiring";
+                actionBtn.innerText = "To'xtatish";
+            };
+
+            recognition.onresult = (event) => {
+                const speechResult = event.results[0][0].transcript;
+                textOutput.value = speechResult;
+                const cleanText = speechResult.toLowerCase();
+                
+                statusText.innerText = "Buyruq tahlil qilinmoqda...";
+
+                // YouTube Musiqa aniqlash qismi
+                if (cleanText.includes('muzika') || cleanText.includes('musiqa') || cleanText.includes('ashula') || cleanText.includes('qo\'shiq')) {
+                    let searchTrack = speechResult;
+                    const stopWords = ['muzika', 'musiqa', 'ashula', 'qo\'shiq', 'qo\'ying', 'quying', 'qo\'y', 'quy', 'ijro et'];
+                    stopWords.forEach(word => {
+                        searchTrack = searchTrack.replace(new RegExp(word, 'gi'), '');
+                    });
+                    searchTrack = searchTrack.trim();
+
+                    if(!searchTrack) searchTrack = "uzbek music";
+
+                    speak("Tushundim, darhol o'sha musiqani Yutubdan qo'yaman.", () => {
+                        window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(searchTrack)}`, '_blank');
+                    });
+
+                } else {
+                    // Google qidiruv qismi
+                    speak("Xo'p bo'ladi, so'rovingiz bo'yicha Googledan qidirmoqdaman.", () => {
+                        window.open(`https://www.google.com/search?q=${encodeURIComponent(speechResult)}`, '_blank');
+                    });
+                }
+            };
+
+            recognition.onerror = (e) => {
+                resetToIdle();
+                statusText.innerText = "Qayta urinib ko'ring.";
+            };
+
+            recognition.onend = () => {
+                if (systemState === 'listening') resetToIdle();
+            };
+
+        } else {
+            statusText.innerText = "Brauzeringiz ovoz tizimini qo'llab-quvvatlamaydi. Chrome ishlating.";
+            actionBtn.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
